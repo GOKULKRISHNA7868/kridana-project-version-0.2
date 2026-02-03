@@ -13,9 +13,7 @@ const getDistance = (lat1, lon1, lat2, lon2) => {
   const dLon = toRad(lon2 - lon1);
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) ** 2;
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 };
 
@@ -38,13 +36,13 @@ const serviceImages = {
   "Martial Arts": "/images/martial-arts.jpg",
   "Team Ball Sports": "/images/team-ball-sports.jpg",
   "Racket Sports": "/images/racket-sports.jpg",
-  "Fitness": "/images/fitness.jpg",
+  Fitness: "/images/fitness.jpg",
   "Target & Precision Sports": "/images/target-precision-sports.jpg",
   "Equestrian Sports": "/images/equestrian-sports.jpg",
   "Adventure & Outdoor Sports": "/images/adventure-outdoor-sports.jpg",
   "Ice Sports": "/images/ice-sports.jpg",
-  "Wellness": "/images/wellness.jpg",
-  "Dance": "/images/dance.jpg",
+  Wellness: "/images/wellness.jpg",
+  Dance: "/images/dance.jpg",
   "Play School": "/images/play-school.jpg",
 };
 
@@ -53,13 +51,13 @@ const serviceRoutes = {
   "Martial Arts": "/services/martial-arts",
   "Team Ball Sports": "/services/teamball",
   "Racket Sports": "/services/racketsports",
-  "Fitness": "/services/fitness",
+  Fitness: "/services/fitness",
   "Target & Precision Sports": "/services/target-precision-sports",
   "Equestrian Sports": "/services/equestrian-sports",
   "Adventure & Outdoor Sports": "/services/adventure-outdoor-sports",
   "Ice Sports": "/services/ice-sports",
-  "Wellness": "/services/wellness",
-  "Dance": "/services/dance",
+  Wellness: "/services/wellness",
+  Dance: "/services/dance",
   "Play School": "/services/play-school",
 };
 
@@ -86,7 +84,7 @@ const Landing = () => {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
         }),
-      () => setUserLocation(null)
+      () => setUserLocation(null),
     );
   }, []);
 
@@ -97,26 +95,31 @@ const Landing = () => {
   }, []);
 
   /* ================= FETCH DATA ================= */
+  /* ================= FETCH DATA ================= */
   useEffect(() => {
     const fetchData = async () => {
-      const trainerSnap = await getDocs(
-        query(collection(db, "trainers"), orderBy("rating", "desc"))
-      );
-      const instituteSnap = await getDocs(
-        query(collection(db, "institutes"), orderBy("rating", "desc"))
-      );
+      const trainerSnap = await getDocs(collection(db, "trainers"));
+      const instituteSnap = await getDocs(collection(db, "institutes"));
 
       const trainers = trainerSnap.docs.map((d) => ({
         id: d.id,
-        ...d.data(),
-      }));
-      const institutes = instituteSnap.docs.map((d) => ({
-        id: d.id,
+        rating: d.data().rating || 0, // ✅ Default rating 0
         ...d.data(),
       }));
 
+      const institutes = instituteSnap.docs.map((d) => ({
+        id: d.id,
+        rating: d.data().rating || 0, // ✅ Default rating 0
+        ...d.data(),
+      }));
+
+      // ✅ Sort manually (Top Rated First)
+      trainers.sort((a, b) => b.rating - a.rating);
+      institutes.sort((a, b) => b.rating - a.rating);
+
       setAllTrainers(trainers);
       setAllInstitutes(institutes);
+
       setTopTrainers(trainers.slice(0, 4));
       setTopInstitutes(institutes.slice(0, 6));
     };
@@ -141,7 +144,7 @@ const Landing = () => {
               userLocation.lat,
               userLocation.lng,
               parseFloat(i.latitude),
-              parseFloat(i.longitude)
+              parseFloat(i.longitude),
             ),
           }))
           .sort((a, b) => a.distance - b.distance);
@@ -169,14 +172,6 @@ const Landing = () => {
             Turn your passion into power with expert coaching and guided sports
             training
           </p>
-          <button
-            onClick={() =>
-              !user ? setShowAuthPopup(true) : navigate("/signup")
-            }
-            className="bg-orange-500 text-white px-6 py-2 rounded-lg"
-          >
-            Sign Up
-          </button>
         </div>
 
         {/* HERO IMAGE SCROLL */}
@@ -216,12 +211,25 @@ const Landing = () => {
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-3xl font-semibold">Services</h2>
           <div className="flex gap-3">
-            <button onClick={handleScrollLeft} className="w-10 h-10 border rounded-full hover:bg-gray-200 hover:text-blue-600 transition-colors duration-200">←</button>
-            <button onClick={handleScrollRight} className="w-10 h-10 border rounded-full hover:bg-gray-200 hover:text-blue-600 transition-colors duration-200">→</button>
+            <button
+              onClick={handleScrollLeft}
+              className="w-10 h-10 border rounded-full hover:bg-gray-200 hover:text-blue-600 transition-colors duration-200"
+            >
+              ←
+            </button>
+            <button
+              onClick={handleScrollRight}
+              className="w-10 h-10 border rounded-full hover:bg-gray-200 hover:text-blue-600 transition-colors duration-200"
+            >
+              →
+            </button>
           </div>
         </div>
 
-        <div ref={sliderRef} className="flex gap-6 overflow-x-auto scrollbar-hide">
+        <div
+          ref={sliderRef}
+          className="flex gap-6 overflow-x-auto scrollbar-hide"
+        >
           {services.map((service) => (
             <motion.div
               key={service}
@@ -266,15 +274,34 @@ const Landing = () => {
       </div>
 
       {/* ================= TOP TRAINERS ================= */}
+
       <section className="py-12 px-6 md:px-16 bg-gray-50">
-        <h2 className="text-3xl font-semibold mb-6">Top Trainers</h2>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-3xl font-semibold">Top Trainers</h2>
+
+          {/* ✅ View More */}
+          <button
+            onClick={() => {
+              navigate("/trainers");
+              window.scrollTo(0, 0); // ✅ Scroll to top
+            }}
+            className="text-orange-500 font-semibold hover:underline"
+          >
+            View More →
+          </button>
+        </div>
         <div className="grid md:grid-cols-2 gap-6">
           {topTrainers.map((t) => (
             <motion.div
               key={t.id}
-              onClick={() =>
-                !user ? setShowAuthPopup(true) : navigate(`/trainers/${t.id}`)
-              }
+              onClick={() => {
+                if (!user) {
+                  setShowAuthPopup(true);
+                } else {
+                  navigate(`/trainers/${t.id}`);
+                  window.scrollTo(0, 0); // ✅ Scroll top
+                }
+              }}
               className="bg-white p-4 rounded-2xl shadow-lg flex gap-4 cursor-pointer"
             >
               <img
@@ -285,8 +312,8 @@ const Landing = () => {
                 <h3 className="font-bold">
                   {t.firstName} {t.lastName}
                 </h3>
-                <p className="text-xs text-gray-500">{t.city || t.area}</p>
-                ⭐ {t.rating}
+                <p className="text-xs text-gray-500">{t.city || t.area}</p>⭐{" "}
+                {t.rating}
                 {t.distance && (
                   <p className="text-xs">{t.distance.toFixed(1)} km away</p>
                 )}
@@ -297,15 +324,35 @@ const Landing = () => {
       </section>
 
       {/* ================= TOP INSTITUTES ================= */}
+      {/* ================= TOP INSTITUTES ================= */}
       <section className="py-12 px-6 md:px-16 bg-white">
-        <h2 className="text-3xl font-semibold mb-6">Top Institutes</h2>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-3xl font-semibold">Top Institutes</h2>
+
+          {/* ✅ View More */}
+          <button
+            onClick={() => {
+              navigate("/institutes");
+              window.scrollTo(0, 0); // ✅ Scroll to top
+            }}
+            className="text-orange-500 font-semibold hover:underline"
+          >
+            View More →
+          </button>
+        </div>
+
         <div className="grid md:grid-cols-3 gap-6">
           {topInstitutes.map((i) => (
             <motion.div
               key={i.id}
-              onClick={() =>
-                !user ? setShowAuthPopup(true) : navigate(`/institutes/${i.id}`)
-              }
+              onClick={() => {
+                if (!user) {
+                  setShowAuthPopup(true);
+                } else {
+                  navigate(`/institutes/${i.id}`);
+                  window.scrollTo(0, 0); // ✅ Scroll to top
+                }
+              }}
               className="bg-white p-4 rounded-2xl shadow-lg flex gap-4 cursor-pointer"
             >
               <img
@@ -314,8 +361,9 @@ const Landing = () => {
               />
               <div>
                 <h3 className="font-bold">{i.instituteName}</h3>
-                <p className="text-xs text-gray-500">{i.city || i.area}</p>
-                ⭐ {i.rating}
+                <p className="text-xs text-gray-500">
+                  {i.city || i.area}
+                </p>⭐ {i.rating}
                 {i.distance && (
                   <p className="text-xs">{i.distance.toFixed(1)} km away</p>
                 )}

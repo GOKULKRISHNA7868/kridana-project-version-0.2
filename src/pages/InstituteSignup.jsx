@@ -26,8 +26,7 @@ export default function InstituteSignup() {
     yearFounded: "",
     phoneNumber: "",
     email: "",
-    licenseNumber: "",
-    certification: "",
+
     password: "",
     confirmPassword: "",
     // Step 2
@@ -40,7 +39,6 @@ export default function InstituteSignup() {
     firstName: "",
     lastName: "",
     designation: "",
-    measurements: "",
   });
 
   const handleChange = (e) => {
@@ -69,8 +67,6 @@ export default function InstituteSignup() {
         !formData.yearFounded ||
         !formData.phoneNumber ||
         !formData.email ||
-        !formData.licenseNumber ||
-        !formData.certification ||
         !formData.password ||
         !formData.confirmPassword
       ) {
@@ -110,12 +106,7 @@ export default function InstituteSignup() {
     }
 
     if (step === 3) {
-      if (
-        !formData.firstName ||
-        !formData.lastName ||
-        !formData.designation ||
-        !formData.measurements
-      ) {
+      if (!formData.firstName || !formData.lastName || !formData.designation) {
         alert("Please fill all management fields");
         return false;
       }
@@ -172,8 +163,6 @@ export default function InstituteSignup() {
         yearFounded: formData.yearFounded,
         phoneNumber: formData.phoneNumber,
         email: formData.email,
-        licenseNumber: formData.licenseNumber,
-        certification: formData.certification,
 
         address: formData.address,
         zipCode: formData.zipCode,
@@ -184,7 +173,6 @@ export default function InstituteSignup() {
         firstName: formData.firstName,
         lastName: formData.lastName,
         designation: formData.designation,
-        measurements: formData.measurements,
 
         profileImageUrl,
 
@@ -203,10 +191,20 @@ export default function InstituteSignup() {
         createdAt: serverTimestamp(),
       });
       alert("Institute registered successfully!");
-      navigate("/institute");
+      navigate("/login?role=institute");
     } catch (error) {
       console.error(error);
-      alert(error.message);
+
+      if (error.code === "auth/email-already-in-use") {
+        alert("This email is already registered. Please login instead.");
+        navigate("/login?role=institute");
+      } else if (error.code === "auth/invalid-email") {
+        alert("Invalid email address.");
+      } else if (error.code === "auth/weak-password") {
+        alert("Password should be at least 6 characters.");
+      } else {
+        alert("Something went wrong: " + error.message);
+      }
     }
   };
 
@@ -463,34 +461,6 @@ export default function InstituteSignup() {
                     className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
                   />
                 </div>
-
-                <div>
-                  <label className="block mb-2 text-gray-900 font-semibold">
-                    License Number*
-                  </label>
-                  <input
-                    type="text"
-                    name="licenseNumber"
-                    placeholder="Enter License Number"
-                    value={formData.licenseNumber}
-                    onChange={handleChange}
-                    className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block mb-2 text-gray-900 font-semibold">
-                    Certification*
-                  </label>
-                  <input
-                    type="text"
-                    name="certification"
-                    placeholder="Enter Certification"
-                    value={formData.certification}
-                    onChange={handleChange}
-                    className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
-                  />
-                </div>
               </div>
               <div>
                 <label className="block mb-2 text-gray-900 font-semibold">
@@ -649,20 +619,6 @@ export default function InstituteSignup() {
                       name="designation"
                       placeholder="Enter Designation"
                       value={formData.designation}
-                      onChange={handleChange}
-                      className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block mb-2 text-gray-900 font-semibold">
-                      Measurements*
-                    </label>
-                    <input
-                      type="text"
-                      name="measurements"
-                      placeholder="Enter Measurements"
-                      value={formData.measurements}
                       onChange={handleChange}
                       className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
                     />

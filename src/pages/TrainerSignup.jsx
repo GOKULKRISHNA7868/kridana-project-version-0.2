@@ -29,7 +29,6 @@ export default function TrainerSignup() {
     phoneNumber: "",
     email: "",
     instituteName: "",
-    certification: "",
 
     password: "",
     confirmPassword: "",
@@ -45,7 +44,6 @@ export default function TrainerSignup() {
     firstName: "",
     lastName: "",
     designation: "",
-    measurements: "",
   });
 
   const handleChange = (e) => {
@@ -74,7 +72,6 @@ export default function TrainerSignup() {
         !formData.phoneNumber ||
         !formData.email ||
         !formData.instituteName ||
-        !formData.certification ||
         !formData.password ||
         !formData.confirmPassword
       ) {
@@ -110,12 +107,7 @@ export default function TrainerSignup() {
     }
 
     if (step === 3) {
-      if (
-        !formData.firstName ||
-        !formData.lastName ||
-        !formData.designation ||
-        !formData.measurements
-      ) {
+      if (!formData.firstName || !formData.lastName || !formData.designation) {
         alert("Please fill all management fields");
         return false;
       }
@@ -169,7 +161,6 @@ export default function TrainerSignup() {
         phoneNumber: formData.phoneNumber,
         email: formData.email,
         instituteName: formData.instituteName,
-        certification: formData.certification,
 
         address: formData.address,
         zipCode: formData.zipCode,
@@ -180,7 +171,7 @@ export default function TrainerSignup() {
         firstName: formData.firstName,
         lastName: formData.lastName,
         designation: formData.designation,
-        measurements: formData.measurements,
+
         locationName: formData.locationName,
         latitude: formData.latitude,
         longitude: formData.longitude,
@@ -190,7 +181,7 @@ export default function TrainerSignup() {
       });
 
       alert("Trainer registered successfully!");
-      navigate("/trainers");
+      navigate("/login?role=trainer");
     } catch (error) {
       console.error(error);
       alert(error.message);
@@ -451,20 +442,6 @@ export default function TrainerSignup() {
                     className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
                   />
                 </div>
-
-                <div>
-                  <label className="block mb-2 text-gray-900 font-semibold">
-                    Certification*
-                  </label>
-                  <input
-                    type="text"
-                    name="certification"
-                    placeholder="Enter Certification"
-                    value={formData.certification}
-                    onChange={handleChange}
-                    className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
-                  />
-                </div>
               </div>
               <div>
                 <label className="block mb-2 text-gray-900 font-semibold">
@@ -624,20 +601,6 @@ export default function TrainerSignup() {
                       name="designation"
                       placeholder="Enter Designation"
                       value={formData.designation}
-                      onChange={handleChange}
-                      className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block mb-2 text-gray-900 font-semibold">
-                      Measurements*
-                    </label>
-                    <input
-                      type="text"
-                      name="measurements"
-                      placeholder="Enter Measurements"
-                      value={formData.measurements}
                       onChange={handleChange}
                       className="w-full border-2 border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-500 transition"
                     />

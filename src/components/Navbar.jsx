@@ -35,11 +35,16 @@ const Navbar = () => {
   const servicesRef = useRef(null);
   const userDropdownRef = useRef(null);
 
-
   /* ================= FETCH USER ROLE & PLAN ================= */
   useEffect(() => {
     const fetchUserData = async () => {
       const currentUser = auth.currentUser;
+      if (!currentUser) {
+        // ✅ RESET EVERYTHING ON LOGOUT
+        setUserRole(null);
+        setHasActivePlan(false);
+        return;
+      }
       if (!currentUser) return;
 
       // 🔹 CHECK ROLE
@@ -56,7 +61,7 @@ const Navbar = () => {
           setUserRole("user");
         }
       }
-     
+
       // 🔹 CHECK PLAN
       const planSnap = await getDoc(doc(db, "plans", currentUser.uid));
       if (
@@ -72,22 +77,20 @@ const Navbar = () => {
     fetchUserData();
   }, []);
 
-   /* ================= USER DROPDOWN CLICK OUTSIDE ================= */
-useEffect(() => {
-  const handleClickOutside = (event) => {
-    if (
-      userDropdownRef.current &&
-      !userDropdownRef.current.contains(event.target)
-    ) {
-      setDropdownOpen(false);
-    }
-  };
+  /* ================= USER DROPDOWN CLICK OUTSIDE ================= */
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        userDropdownRef.current &&
+        !userDropdownRef.current.contains(event.target)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
 
-  document.addEventListener("mousedown", handleClickOutside);
-  return () => document.removeEventListener("mousedown", handleClickOutside);
-}, []);
-
-
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   /* ================= CLICK OUTSIDE HANDLER ================= */
   useEffect(() => {
@@ -133,12 +136,19 @@ useEffect(() => {
   };
 
   /* ================= LOGOUT (ADDED) ================= */
+  /* ================= LOGOUT (ADDED) ================= */
   const handleLogout = async () => {
     try {
       await auth.signOut();
+
+      // ✅ RESET STATE IMMEDIATELY
+      setUserRole(null);
+      setHasActivePlan(false);
       setDropdownOpen(false);
       setIsOpen(false);
-      navigate("/");
+
+      // ✅ HARD NAVIGATION FIX
+      window.location.href = "/";
     } catch (error) {
       console.error("Logout failed:", error);
     }
@@ -149,16 +159,23 @@ useEffect(() => {
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
+          {/* LOGO */}
           <div
-            className="text-2xl font-bold text-orange-600 cursor-pointer"
             onClick={() => navigate("/")}
+            className="flex items-center gap-0 cursor-pointer"
           >
-            Kridana
+            <img
+              src="/Kridana logo.png"
+              alt="Kridana Logo"
+              className="w-16 h-16 object-contain"
+            />
+
+            <span className="text-2xl font-bold text-orange-600">Kridana</span>
           </div>
 
           {/* DESKTOP MENU */}
           <div className="hidden md:flex items-center space-x-8">
-            <NavLink to="/Landing" className="hover:text-orange-600">
+            <NavLink to="/" className="hover:text-orange-600">
               Home
             </NavLink>
 
@@ -202,17 +219,13 @@ useEffect(() => {
               )}
             </div>
 
-            <NavLink to="/viewTrainers" className="hover:text-orange-600">
-              Trainers
-            </NavLink>
-
             <NavLink to="/shop" className="hover:text-orange-600">
               Shop
             </NavLink>
 
             {/* USER */}
             {auth.currentUser && (
-              <div className="relative"  ref={userDropdownRef}>
+              <div className="relative" ref={userDropdownRef}>
                 <button
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                   className="p-2 rounded-full hover:bg-gray-100"
@@ -243,7 +256,7 @@ useEffect(() => {
 
             {!auth.currentUser && (
               <button
-                onClick={() => navigate("/")}
+                onClick={() => navigate("/RoleSelection")}
                 className="bg-orange-500 text-white px-5 py-2 rounded-lg"
               >
                 Sign Up

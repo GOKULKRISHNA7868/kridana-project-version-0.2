@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
+import { sendPasswordResetEmail } from "firebase/auth";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -68,7 +69,42 @@ export default function Login() {
       else if (actualRole === "institute") navigate("/institutes/dashboard");
       else navigate("/landing");
     } catch (err) {
-      alert(err.message);
+      console.error(err);
+
+      if (
+        err.code === "auth/wrong-password" ||
+        err.code === "auth/invalid-credential"
+      ) {
+        alert("Wrong password. Please try again.");
+      } else if (err.code === "auth/user-not-found") {
+        alert("No account found with this email.");
+      } else {
+        alert("Login failed: " + err.message);
+      }
+    }
+  };
+  // ✅ Forgot Password Handler
+  const handleForgotPassword = async () => {
+    const email = prompt("Enter your registered email to reset password:");
+
+    if (!email) {
+      alert("Email is required!");
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      alert("Password reset link sent successfully to your email!");
+    } catch (error) {
+      console.error(error);
+
+      if (error.code === "auth/user-not-found") {
+        alert("No account found with this email.");
+      } else if (error.code === "auth/invalid-email") {
+        alert("Please enter a valid email address.");
+      } else {
+        alert("Error: " + error.message);
+      }
     }
   };
 
@@ -99,43 +135,52 @@ export default function Login() {
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-  {/* Email / Phone */}
-  <div>
-    <label className="block mb-2 text-orange-500 font-medium">
-      E-mail / Phone Number*
-    </label>
-    <input
-      type="text"
-      name="emailPhone"
-      placeholder="Enter your email or phone number"
-      required
-      onChange={handleChange}
-      className="w-full p-3 rounded-lg border border-orange-300
+          {/* Email / Phone */}
+          <div>
+            <label className="block mb-2 text-orange-500 font-medium">
+              E-mail / Phone Number*
+            </label>
+            <input
+              type="text"
+              name="emailPhone"
+              placeholder="Enter your email or phone number"
+              required
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-orange-300
       focus:outline-none focus:border-orange-500"
-    />
-  </div>
+            />
+          </div>
 
-  {/* Password */}
-  <div>
-    <label className="block mb-2 text-orange-500 font-medium">
-      Password*
-    </label>
-    <input
-      type="password"
-      name="password"
-      placeholder="Enter your password"
-      required
-      onChange={handleChange}
-      className="w-full p-3 rounded-lg border border-orange-300
+          {/* Password */}
+          <div>
+            <label className="block mb-2 text-orange-500 font-medium">
+              Password*
+            </label>
+            <input
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+              onChange={handleChange}
+              className="w-full p-3 rounded-lg border border-orange-300
       focus:outline-none focus:border-orange-500"
-    />
-  </div>
+            />
+          </div>
+          {/* Forgot Password */}
+          <div className="text-right">
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              className="text-sm text-orange-500 hover:underline font-medium"
+            >
+              Forgot Password?
+            </button>
+          </div>
 
-  <button className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition">
-    Sign In
-  </button>
-</form>
-
+          <button className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition">
+            Sign In
+          </button>
+        </form>
       </motion.div>
     </div>
   );

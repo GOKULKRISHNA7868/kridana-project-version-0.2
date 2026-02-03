@@ -64,15 +64,15 @@ function App() {
   const location = useLocation();
 
   const hideNavbarPaths = [
-    "/",
+    "/RoleSelection",
     "/login",
     "/signup",
     "/trainer-signup",
     "/institute-signup",
   ];
   const hideFooterPaths = [
-  "/", // Welcome to Kridana page
-];
+    "/RoleSelection", // Welcome to Kridana page
+  ];
 
   const showNavbar = !hideNavbarPaths.includes(location.pathname);
   const showFooter = !hideFooterPaths.includes(location.pathname);
@@ -89,14 +89,14 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/career" element={<Career />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/" element={<RoleSelection />} />
+              <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/trainer-signup" element={<TrainerSignup />} />
               <Route path="/institute-signup" element={<InstituteSignup />} />
 
               {/* LANDING */}
-              <Route path="/landing" element={<Landing />} />
+              <Route path="/RoleSelection" element={<RoleSelection />} />
 
               {/* DASHBOARDS */}
               <Route
@@ -177,7 +177,6 @@ function App() {
                 path="/book-demo/:instituteId"
                 element={<AvailableDemoClasses />}
               />
-              
             </Routes>
             {showFooter && <Footer />}
           </div>

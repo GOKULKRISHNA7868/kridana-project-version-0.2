@@ -60,10 +60,11 @@ const InstituteDashboard = () => {
   const [activeMenu, setActiveMenu] = useState("Home");
   const { institute, user } = useAuth();
   const idleTimer = useRef(null);
+  const mainContentRef = useRef(null);
   const navigate = useNavigate();
   const [students, setStudents] = useState([]);
   const [trainers, setTrainers] = useState([]);
- 
+
   const [dataType, setDataType] = useState("students");
 
   // 🔑 Determine labels from organization type
@@ -73,6 +74,16 @@ const InstituteDashboard = () => {
   /* =============================
      📂 FETCH STUDENTS & TRAINERS
   ============================= */
+
+  useEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    }
+  }, [activeMenu]);
+
   useEffect(() => {
     if (!user?.uid) return;
 
@@ -127,7 +138,7 @@ const InstituteDashboard = () => {
             studentLabel={labels.students}
             trainerLabel={labels.trainers}
             setDataType={setDataType}
-            setActiveMenu={setActiveMenu} 
+            setActiveMenu={setActiveMenu}
             onDeleteStudent={(uid) =>
               setStudents((prev) => prev.filter((s) => s.uid !== uid))
             }
@@ -218,8 +229,18 @@ const InstituteDashboard = () => {
                 type="button"
                 onClick={(e) => {
                   e.preventDefault();
+
+                  if (item === "Shop") {
+                    navigate("/shop");
+                    return;
+                  }
+
+                  if (item === "Categories") {
+                    navigate("/services");
+                    return;
+                  }
+
                   setActiveMenu(item);
-                  if (item === "Shop") navigate("/shop");
                 }}
                 className={`w-full text-left px-4 py-3 border-b border-orange-200 transition-all ${
                   item === activeMenu
@@ -234,9 +255,12 @@ const InstituteDashboard = () => {
         </div>
       </aside>
 
-     <main className="flex-1 bg-white px-10 py-8 overflow-y-auto h-full">
+      <main
+        ref={mainContentRef}
+        className="flex-1 bg-white px-10 py-8 overflow-y-auto h-full"
+      >
         {/* 🔝 TOP HEADER (ONLY FOR HOME) */}
-        
+
         {renderMainContent()}
       </main>
     </div>
